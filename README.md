@@ -17,10 +17,10 @@ alongside frequent document re-indexing and cascading deletes
 - HNSW supports incremental inserts from empty. IVFFlat degrades on an empty growing table
 - HNSW handles incremental updates smoothly, but heavy document updates/deletes can cause gradual recall drift.
 
-### frontend
-Use SSR to support SEO, then SPA takeover
-
+#### MCP
+- reuse `ApiKeyAuthFilter`, `TenantContext`, `TenantRlsAspect`. 
+- reuse queryDocs from DocumentService
 
 ## Needs improvement
-document table houses the content for now,
+`documents` table houses the `content` for now,
 should use a blobstore and extract the content from supported files (pdf, docx,..etc)

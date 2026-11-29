@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.noypi.docguardxray.common.ActiveDocumentLookup;
 import com.noypi.docguardxray.common.ActiveTenantLookup;
+import com.noypi.docguardxray.config.DocGuardConfig;
 import com.noypi.docguardxray.document.DocumentDtos.CreateDocumentRequest;
 import com.noypi.docguardxray.document.DocumentDtos.DocumentResponse;
 import com.noypi.docguardxray.document.DocumentDtos.DocumentSummaryResponse;
@@ -29,6 +30,7 @@ public class DocumentService implements ActiveDocumentLookup {
 
     private final DocumentRepository documentRepository;
     private final ActiveTenantLookup activeTenantLookup;
+    private final DocGuardConfig docGuardConfig;
     private final VectorStore vectorStore;
     private final JdbcClient jdbcClient;
     private final TokenTextSplitter textSplitter;
@@ -36,11 +38,14 @@ public class DocumentService implements ActiveDocumentLookup {
     public DocumentService(
             DocumentRepository documentRepository,
             ActiveTenantLookup activeTenantLookup,
+            DocGuardConfig docGuardConfig,
             VectorStore vectorStore,
             JdbcClient jdbcClient,
-            TokenTextSplitter textSplitter) {
+            TokenTextSplitter textSplitter
+    ) {
         this.documentRepository = documentRepository;
         this.activeTenantLookup = activeTenantLookup;
+        this.docGuardConfig = docGuardConfig;
         this.vectorStore = vectorStore;
         this.jdbcClient = jdbcClient;
         this.textSplitter = textSplitter;
@@ -143,11 +148,29 @@ public class DocumentService implements ActiveDocumentLookup {
 
     @Transactional(readOnly = true)
     public List<org.springframework.ai.document.Document> queryDocs(String query) {
+        return queryDocs(query, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<org.springframework.ai.document.Document> queryDocs(
+            String query,
+            Integer topK,
+            Double similarityThreshold
+    ) {
+        int resolvedTopK = (topK != null && topK > 0) 
+                ? topK
+                : this.docGuardConfig.mcp().retrieval().defaultTopK();
+        double resolvedThreshold = (similarityThreshold != null && similarityThreshold > 0)
+                ? similarityThreshold
+                : this.docGuardConfig.mcp().retrieval().defaultSimilarityThreshold();
+
+        resolvedTopK = Math.min(resolvedTopK, this.docGuardConfig.mcp().retrieval().maxTopK());
+
         return this.vectorStore.similaritySearch(
                 SearchRequest.builder()
                         .query(query)
-                        .topK(4)
-                        .similarityThreshold(0.4)
+                        .topK(resolvedTopK)
+                        .similarityThreshold(resolvedThreshold)
                         .build());
     }
 

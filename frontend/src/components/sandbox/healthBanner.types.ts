@@ -1,0 +1,1 @@
+export type HealthState = "checking" | "up" | "degraded";

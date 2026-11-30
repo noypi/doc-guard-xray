@@ -49,11 +49,12 @@ export async function fetchPublicKbArticle(
 
 // --- CRUD
 
-export async function listDocuments(): Promise<DocumentSummaryResponse[]> {
+export async function listDocuments(signal?: AbortSignal): Promise<DocumentSummaryResponse[]> {
     try {
         const response = await fetch(config.document.getDocumentsUrl(), {
             headers: config.api.getApiKeyHeader(),
             cache: "no-store",
+            signal,
         });
 
         if (!response.ok) {
@@ -61,6 +62,33 @@ export async function listDocuments(): Promise<DocumentSummaryResponse[]> {
         }
 
         return (await response.json()) as DocumentSummaryResponse[];
+    } catch (err) {
+        if (err instanceof ApiError) {
+            throw err;
+        }
+
+        // Network error, CORS issue, or aborted
+        throw new ApiError(
+            err instanceof Error ? err.message: "Network error while listing documents",
+            0
+        );
+    }
+    
+}
+
+export async function getDocument(id: string, signal?: AbortSignal): Promise<DocumentResponse> {
+    try {
+        const response = await fetch(config.document.getDocumentsIdUrl(id), {
+            headers: config.api.getApiKeyHeader(),
+            cache: "no-store",
+            signal,
+        });
+
+        if (!response.ok) {
+            throw await parseApiError(response);
+        }
+
+        return (await response.json()) as DocumentResponse;
     } catch (err) {
         if (err instanceof ApiError) {
             throw err;

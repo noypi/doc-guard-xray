@@ -1,7 +1,6 @@
 import config from "@/config";
 import { fetchPublicKbArticle } from "@/lib/apis/document";
 import { Metadata } from "next";
-import { ApiError } from "next/dist/server/api-utils";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -10,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchArticle } from "./page.api";
 
 export const revalidated = 300;
 
@@ -18,22 +18,6 @@ interface KbArticlePageProps {
         tenant: string;
         slug: string;
     }>;
-}
-
-async function fetchArticle(tenant: string, slug: string) {
-    try {
-        return await fetchPublicKbArticle(
-            tenant, 
-            slug,
-            AbortSignal.timeout(config.client.REQUEST_TIMEOUT_MS),
-        );
-    } catch (err) {
-        if (err instanceof ApiError && err.statusCode == 404) {
-            notFound();
-        }
-
-        throw err;
-    }
 }
 
 export async function generateMetadata({

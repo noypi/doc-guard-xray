@@ -1,4 +1,7 @@
+import { MB } from "@/constants/size";
 import { API_BASE_URL } from "./api";
+
+export const MAX_DOC_BYTES = 2 * MB; // 2 MB
 
 export function getPublicKbUrl(tenantSlug: string, docSlug: string): string {
     return `${API_BASE_URL}/api/v1/public/kb/${encodeURIComponent(tenantSlug)}/${encodeURIComponent(docSlug)}`;

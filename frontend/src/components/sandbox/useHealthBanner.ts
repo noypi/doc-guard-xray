@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { evaluateHealth } from "./healthBanner.api";
-import { HealthState } from "./healthBanner.types";
+import { HealthState } from "./sandbox.types";
 
 export function useHealthBanner() {
     const [status, setStatus] = useState<HealthState>("checking");

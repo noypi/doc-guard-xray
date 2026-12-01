@@ -49,10 +49,15 @@ export async function fetchPublicKbArticle(
 
 // --- CRUD
 
-export async function listDocuments(signal?: AbortSignal): Promise<DocumentSummaryResponse[]> {
+interface FetchDocumentOpts {
+    signal?: AbortSignal
+    apiKey?: string
+}
+
+export async function listDocuments({ signal, apiKey }: FetchDocumentOpts = {}): Promise<DocumentSummaryResponse[]> {
     try {
         const response = await fetch(config.document.getDocumentsUrl(), {
-            headers: config.api.getApiKeyHeader(),
+            headers: config.api.getApiKeyHeader(apiKey),
             cache: "no-store",
             signal,
         });
@@ -76,10 +81,10 @@ export async function listDocuments(signal?: AbortSignal): Promise<DocumentSumma
     
 }
 
-export async function getDocument(id: string, signal?: AbortSignal): Promise<DocumentResponse> {
+export async function getDocument(id: string, { signal, apiKey }: FetchDocumentOpts = {}): Promise<DocumentResponse> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
-            headers: config.api.getApiKeyHeader(),
+            headers: config.api.getApiKeyHeader(apiKey),
             cache: "no-store",
             signal,
         });
@@ -103,12 +108,16 @@ export async function getDocument(id: string, signal?: AbortSignal): Promise<Doc
     
 }
 
-export async function createDocument(payload: CreateDocumentRequest) {
+export async function createDocument(
+    payload: CreateDocumentRequest,
+    { signal, apiKey }: FetchDocumentOpts = {}
+) {
     try {
         const response = await fetch(config.document.getDocumentsUrl(), {
             method: "POST",
-            headers: authHeaders(),
+            headers: authHeaders({}, apiKey),
             body: JSON.stringify(payload),
+            signal,
         });
 
         if (!response.ok) {
@@ -131,13 +140,15 @@ export async function createDocument(payload: CreateDocumentRequest) {
 
 export async function updateDocument(
     id: string,
-    payload: UpdateDocumentRequest
+    payload: UpdateDocumentRequest,
+    { signal, apiKey }: FetchDocumentOpts = {}
 ): Promise<DocumentResponse> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
             method: "PUT",
-            headers: authHeaders(),
+            headers: authHeaders({}, apiKey),
             body: JSON.stringify(payload),
+            signal,
         });
 
         if (!response.ok) {
@@ -158,11 +169,12 @@ export async function updateDocument(
     }
 }
 
-export async function deleteDocument(id: string): Promise<void> {
+export async function deleteDocument(id: string, { signal, apiKey }: FetchDocumentOpts = {}): Promise<void> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
             method: "DELETE",
-            headers: config.api.getApiKeyHeader(),
+            headers: config.api.getApiKeyHeader(apiKey),
+            signal,
         });
 
         if (!response.ok) {

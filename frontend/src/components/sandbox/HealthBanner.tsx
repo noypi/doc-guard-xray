@@ -1,14 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import config from "@/config";
-import { getActuatorHealth } from "@/lib/apis/sandbox";
-import { isString } from "@/lib/utils/string";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui//alert";
-import { useHealthBanner } from "./uesHealthBanner";
+import { useHealthBanner } from "./useHealthBanner";
 
 export function HealthBanner() {
     const { checkHealth, detail, status } = useHealthBanner();

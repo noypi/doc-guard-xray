@@ -1,15 +1,16 @@
 import config from "@/config";
 import { MB } from "@/constants/size";
-import { createDocument, deleteDocument, getDocument, updateDocument } from "@/lib/apis/document";
-import { DocumentResponse, DocumentSummaryResponse, UpdateDocumentRequest } from "@/lib/types/document";
+import { createDocument, deleteDocument, getDocument } from "@/lib/apis/document";
+import { DocumentResponse, DocumentSummaryResponse } from "@/lib/types/document";
 import { isApiError } from "@/lib/utils/error";
 import { SubmitEvent, useEffect, useState } from "react";
 import { fetchDocumentForTenant } from "./documentPanel.api";
 import { getByteSize, validateBytes } from "./documentPanel.util";
-
-export type NotifyErrorFunc = (message: string, traceId?: string) => void;
+import { NotifyErrorFunc } from "./sandbox.types";
+import { useSandboxApiKey } from "./SandboxContext";
 
 export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
+    const apiKey = useSandboxApiKey();
     const [docs, setDocs] = useState<DocumentSummaryResponse[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -24,17 +25,12 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
     // UPDATE state
     const [editingDoc, setEditingDoc] = useState<DocumentResponse | null>(null);
     const [loadingEditDoc, setLoadingEditDoc] = useState(false);
-    const [editTitle, setEditTitle] = useState("");
-    const [editContent, setEditContent] = useState("");
-    const [editIsPublic, setEditIsPublic] = useState(false);
-    const [editSizeError, setEditSizeError] = useState<string | null>(null);
-    const [savingEdit, setSavingEdit] = useState(false);
 
     useEffect(() => {
         let active = true;
         const controller = new AbortController();
 
-        fetchDocumentForTenant(controller.signal).then(result => {
+        fetchDocumentForTenant(controller.signal, apiKey).then(result => {
             if (!active) {
                 return;
             }
@@ -59,11 +55,11 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
             active = false;
             controller.abort();
         };
-    }, [notifyErrorHandler]);
+    }, [notifyErrorHandler, apiKey]);
 
     const refreshDocuments = async () => {
         setLoading(true);
-        const result = await fetchDocumentForTenant();
+        const result = await fetchDocumentForTenant(undefined, apiKey);
         if (result.ok) {
             setDocs(result.docs);
         } else {
@@ -113,9 +109,9 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
         setSizeError(null);
         setSubmitting(true);
         try {
-            const res = await createDocument({
+            await createDocument({
                 slug, title, content, isPublic
-            });
+            }, { apiKey });
             setSlug("");
             setTitle("");
             setContent("");
@@ -133,13 +129,9 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
 
     const openEditModal = async (doc: DocumentSummaryResponse) => {
         setLoadingEditDoc(true);
-        setEditSizeError(null);
         try {
-            const fullDoc = await getDocument(doc.id);
+            const fullDoc = await getDocument(doc.id, { apiKey });
             setEditingDoc(fullDoc);
-            setEditTitle(fullDoc.title);
-            setEditContent(fullDoc.content);
-            setEditIsPublic(fullDoc.isPublic);
         } catch (err: unknown) {
             const msg = isApiError(err)
                 ? err.message
@@ -150,39 +142,9 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
         }
     }
 
-    const handleSavePut = async (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!editContent || !editingDoc?.id) {
-            return;
-        }
-
-        if (!validateBytes(editContent)) {
-            setEditSizeError("Update content exceeds 2 MB limit.");
-            return;
-        }
-        setEditSizeError(null);
-        setSavingEdit(true);
-        try {
-            await updateDocument(editingDoc.id, {
-                title: editTitle,
-                content: editContent,
-                isPublic: editIsPublic,
-            });
-            setEditingDoc(null);
-            await refreshDocuments();
-        } catch (err: unknown) {
-            const msg = isApiError(err)
-                ? err.message
-                : "Network error while updating document";
-            notifyErrorHandler(msg);
-        } finally {
-            setSavingEdit(false);
-        }
-    };
-
     const handleDelete = async (id: string) => {
         try {
-            await deleteDocument(id);
+            await deleteDocument(id, { apiKey });
             setDocs(prev => prev.filter(d => d.id !== id));
         } catch (err: unknown) {
             const msg = isApiError(err)
@@ -195,19 +157,32 @@ export function useDocumentPanel(notifyErrorHandler: NotifyErrorFunc) {
     const currentBytes = getByteSize(content);
 
     return {
-        docs,
-        loading,
         handleDelete,
         handleFilePick,
-        handleSavePut,
         handleSubmit,
         openEditModal,
+        refreshDocuments,
         currentBytes,
+        docs,
+        setDocs,
+        editingDoc,
+        setEditingDoc,
+        loading,
+        setLoading,
         sizeError,
+        setSizeError,
         loadingEditDoc,
-        editSizeError,
+        setLoadingEditDoc,
         submitting,
-        savingEdit,
+        setSubmitting,
+        slug,
+        setSlug,
+        title, 
+        setTitle,
+        content,
+        setContent,
+        isPublic,
+        setIsPublic,
     };
 }
 

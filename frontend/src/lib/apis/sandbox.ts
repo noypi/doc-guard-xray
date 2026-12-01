@@ -1,5 +1,17 @@
 import config from "@/config";
 
+// for demo use only
+// overrides NEXT_PUBLIC_API_KEY in sandbox page
+let sandboxApiKey: string | null = null;
+
+export function setSandboxApiKey(apiKey: string | null) {
+    sandboxApiKey = apiKey;
+}
+
+export function getSandboxApiKey() {
+    return sandboxApiKey;
+}
+
 export async function getActuatorHealth(signal?: AbortSignal) {
     const abortController = new AbortController();
     if (signal) {

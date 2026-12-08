@@ -13,8 +13,9 @@ spring:
         virtual:
             enabled: true
     datasource:
-        url: jdbc:postgresql://127.0.0.1:5432/docguard
-        username: pguser
+        url: ${SPRING_DATASOURCE_URL}
+        username: ${SPRING_DATASOURCE_USERNAME:}
+        password: ${SPRING_DATASOURCE_PASSWORD:}
         hikari:
             maximum-pool-size: 5
             minimum-idle: 0 # set to maximum-pool-size for always-on production Postgres
@@ -64,9 +65,7 @@ server:
 
 docguard:
     cors:
-        allowed-origins: 
-            - http://localhost:3000
-            - http://localhost:8080
+        allowed-origins: ${DOCGUARD_CORS_ALLOWED_ORIGINS:}
     auth:
         demo-switch-enabled: true
     mcp:

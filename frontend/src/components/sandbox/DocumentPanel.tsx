@@ -51,7 +51,7 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
             <CardHeader>
                 <CardTitle className="text-base">Documents ({tenant})</CardTitle>
             </CardHeader>
-            <CardDescription>
+            <CardDescription className="px-4">
                 Upload or author docs up to 2 MB; edit via PUT to re-index chunks.
             </CardDescription>
             <CardContent className="space-y-2">

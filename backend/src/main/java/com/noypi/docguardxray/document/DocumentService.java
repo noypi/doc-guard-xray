@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -28,6 +30,7 @@ import com.noypi.docguardxray.utils.HashUtils;
 @Service
 public class DocumentService implements ActiveDocumentLookup {
 
+    private static final Logger log = LoggerFactory.getLogger(DocumentService.class);
     private final DocumentRepository documentRepository;
     private final ActiveTenantLookup activeTenantLookup;
     private final DocGuardConfig docGuardConfig;
@@ -140,6 +143,7 @@ public class DocumentService implements ActiveDocumentLookup {
         UUID tenantId = this.activeTenantLookup.findActiveTenantIdBySlug(tenantSlug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Knowledge base not found"));
 
+        log.info("Fetching public document for tenant: {}, slug: {}", tenantId, docSlug);
         Document doc = this.documentRepository.findByTenantIdAndSlugAndIsPublicTrue(tenantId, docSlug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
 

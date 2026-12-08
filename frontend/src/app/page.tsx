@@ -23,7 +23,7 @@ export default function HomePage() {
                         <Link href="/sandbox">Open Sandbox</Link>
                     </Button>
                     <Button asChild variant="outline">
-                        <Link href="/kb/fintech/getting-started">Sample Article</Link>
+                        <Link href="/kb/acme-fintech/refund-policy">Sample Article</Link>
                     </Button>
                 </div>
             </section>
@@ -38,7 +38,7 @@ export default function HomePage() {
                     </CardHeader>
                     <CardContent>
                         <Button asChild variant="secondary" size="sm">
-                            <Link href="/kb/fintech/getting-started">Browse FinTech Docs</Link>
+                            <Link href="/kb/acme-fintech/refund-policy">Browse FinTech Sample Doc</Link>
                         </Button>
                     </CardContent>
                 </Card>

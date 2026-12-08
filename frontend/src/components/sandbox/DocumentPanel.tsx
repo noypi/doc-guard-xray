@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
 
 interface DocumentPanelProps {
@@ -162,9 +163,14 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
                                             v{doc.version}
                                         </Badge>
                                     </div>
-                                    <p className="truncate font-mono text-[11px] text-muted-foreground">
-                                        /{doc.slug}
-                                    </p>
+                                        <Link
+                                            href={`/kb/${tenant}/${doc.slug}`}
+                                            className="inline-flex rounded-md"
+                                        >
+                                            <p className="truncate font-mono text-[11px] text-muted-foreground">
+                                                /{doc.slug}
+                                            </p>
+                                        </Link>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-1">
                                     <Button

@@ -4,6 +4,7 @@ import { validateBytes } from "./documentPanel.util";
 import { updateDocument } from "@/lib/apis/document";
 import { isApiError } from "@/lib/utils/error";
 import { DocumentResponse } from "@/lib/types/document";
+import { useSandboxApiKey } from "./SandboxContext";
 
 interface UseEditDocumentModalParams {
     editingDoc: DocumentResponse | null;
@@ -23,6 +24,7 @@ export function useEditDocumentModal({
     const [editIsPublic, setEditIsPublic] = useState(false);
     const [editSizeError, setEditSizeError] = useState<string | null>(null);
     const [savingEdit, setSavingEdit] = useState(false);
+    const apiKey = useSandboxApiKey();
 
     useEffect(() => {
         if(!editingDoc) {
@@ -60,7 +62,7 @@ export function useEditDocumentModal({
                     title: editTitle,
                     content: editContent,
                     isPublic: editIsPublic,
-                });
+                }, { apiKey });
                 onClose();
                 await onSaved();
             } catch (err: unknown) {

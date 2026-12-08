@@ -35,8 +35,8 @@ export function WorkspaceBar({
                 <Button
                     type="button"
                     size="sm"
-                    variant={tenant === "fintech" ? "default" : "outline"}
-                    onClick={() => onTenantChange("fintech")}
+                    variant={tenant === "acme-fintech" ? "default" : "outline"}
+                    onClick={() => onTenantChange("acme-fintech")}
                 >
                     FinTech
                 </Button>
@@ -44,7 +44,7 @@ export function WorkspaceBar({
                     type="button"
                     size="sm"
                     variant={tenant === "hr" ? "default" : "outline"}
-                    onClick={() => onTenantChange("hr")}
+                    onClick={() => onTenantChange("global-hr")}
                 >
                     HR
                 </Button>

@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const WORKSPACE_API_KEYS: Record<string, string> = {
-    fintech: process.env.NEXT_PUBLIC_SANDBOX_FINTECH_API_KEY ?? "",
-    hr: process.env.NEXT_PUBLIC_SANDBOX_HR_API_KEY ?? "",
+    ["acme-fintech"]: process.env.NEXT_PUBLIC_SANDBOX_FINTECH_API_KEY ?? "",
+    ["global-hr"]: process.env.NEXT_PUBLIC_SANDBOX_HR_API_KEY ?? "",
 }
 
 interface SandboxContextValue {
@@ -16,9 +16,9 @@ interface SandboxContextValue {
 const SandboxContext = createContext<SandboxContextValue | null>(null);
 
 export function SandboxProvider({ children }: { children: React.ReactNode }) {
-    const [tenant, setTenant] = useState<string>("fintech");
+    const [tenant, setTenant] = useState<string>("acme-fintech");
     const [apiKey, setApiKey] = useState<string | null>(
-        () => WORKSPACE_API_KEYS.fintech || null
+        () => WORKSPACE_API_KEYS[tenant] || null
     );
 
     useEffect(() => {

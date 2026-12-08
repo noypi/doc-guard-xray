@@ -12,7 +12,7 @@ export function getSandboxApiKey() {
     return sandboxApiKey;
 }
 
-export async function getActuatorHealth(signal?: AbortSignal, apiKey?: string): Promise<Response> {
+export async function getActuatorHealth(signal?: AbortSignal): Promise<Response> {
     const abortController = new AbortController();
     if (signal) {
         if (signal.aborted) {
@@ -23,15 +23,9 @@ export async function getActuatorHealth(signal?: AbortSignal, apiKey?: string): 
             });
         }
     }
-    console.log({
-        signal,
-        cache: "no-store",
-        ...config.api.getApiKeyHeader(apiKey),
-    })
 
     return fetch(config.sandbox.getActuatorHealthUrl(), {
         signal,
         cache: "no-store",
-        headers: config.api.getApiKeyHeader(apiKey),
     });
 }

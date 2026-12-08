@@ -38,7 +38,9 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
 
         // SECURITY: evil traversal 
-        return path.startsWith("/api/v1/public");
+        return path.startsWith("/api/v1/public")
+                || path.startsWith("/actuator")
+                || path.startsWith("/error");
     }
     
     @Override

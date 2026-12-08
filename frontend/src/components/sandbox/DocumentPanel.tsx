@@ -57,7 +57,7 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
             <CardContent className="space-y-2">
                 <form 
                     onSubmit={handleSubmit}
-                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                    className="flex flex-col gap-2.5"
                 >
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <Input
@@ -72,7 +72,7 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
                         />
                     </div>
 
-                    <div className="flex items-center justify-content gap-2">
+                    <div className="flex items-center justify-between gap-2">
                         <label className="
                             inline-flex cursor-pointer items-center gap-1.5
                             rounded-md border px-2.5 py-1.5 text-xs hover:bg-accent
@@ -108,7 +108,7 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
                         </p>
                     }
 
-                    <div className="flex items-center justify-content pt-1">
+                    <div className="mt-auto flex items-center justify-between pt-1">
                         <label className="flex items-center gap-2 text-xs">
                             <input
                                 type="checkbox"

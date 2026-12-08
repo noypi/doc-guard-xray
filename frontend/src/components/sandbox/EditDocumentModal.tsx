@@ -100,7 +100,10 @@ export function EditDocumentModal({
                             >
                                 Cancel
                             </Button>
-                            <Button>
+                            <Button
+                                type="submit"
+                                disabled={Boolean(editSizeError) || savingEdit}
+                            >
                                 {savingEdit ? "Saving..." : "Save Changes (PUT)"}
                             </Button>
                         </DialogFooter>

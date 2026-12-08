@@ -89,7 +89,6 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
 
         } finally {
-            log.debug("clearing tenantId:{}", TenantContext.getTenantId());
             TenantContext.clear();
             SecurityContextHolder.clearContext();
         }

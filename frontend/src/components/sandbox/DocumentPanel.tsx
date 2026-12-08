@@ -5,7 +5,7 @@ import { useDocumentPanel } from "./useDocumentPanel";
 import { validateBytes } from "./documentPanel.util";
 import { EditDocumentModal } from "./EditDocumentModal";
 import { NotifyErrorFunc } from "./sandbox.types";
-import { useSandbox, useSandboxApiKey } from "./SandboxContext";
+import { useSandbox } from "./SandboxContext";
 import { KB } from "@/constants/size";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

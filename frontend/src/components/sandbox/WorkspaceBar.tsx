@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { QuotaInfo } from "@/lib/types/chat";
 
 interface WorkspaceBarProps {
     tenant: string;
     onTenantChange: (tenant: string) => void;
+    quota?: QuotaInfo | null;
     quotaUsed?: number;
     quotaLimit?: number;
     lastTraceId?: string;
@@ -13,10 +15,12 @@ interface WorkspaceBarProps {
 export function WorkspaceBar({
     tenant,
     onTenantChange,
-    quotaUsed = 0,
-    quotaLimit = 100_000,
+    quota,
     lastTraceId,
 }: WorkspaceBarProps) {
+    const quotaUsed = quota?.used ?? 0;
+    const quotaLimit = quota?.limit ?? 100_000;
+
     const pct = quotaLimit > 0
         ? Math.min(100, Math.round((quotaUsed/quotaLimit) * 100)) 
         : 0;

@@ -1,18 +1,19 @@
 import config from "@/config";
 import { ChatRequest, ChatResponse, ChatStreamEvent, ChatStreamEventType, XRayTrace } from "@/lib/types/chat";
-import { authHeaders } from "./client";
+import { authHeaders, FetchOpts } from "./client";
 import { ApiError } from "./ApiError";
 import { parseApiError } from "./error";
 import { createParser } from "eventsource-parser";
 import { isString } from "@/lib/utils/string";
 
-export async function sendChat(payload: ChatRequest): Promise<ChatResponse> {
+export async function sendChat(payload: ChatRequest, { signal, apiKey }: FetchOpts = {}): Promise<ChatResponse> {
     try {
         payload.source = config.client.USAGE_SOURCE;
         const response = await fetch(config.chat.getChatUrl(), {
             method: "POST",
-            headers: authHeaders(),
+            headers: authHeaders({}, apiKey),
             body: JSON.stringify({ ...payload, source: config.client.USAGE_SOURCE }),
+            signal,
         });
 
         if (!response.ok) {
@@ -44,7 +45,7 @@ export interface StreamChatCallbacks {
 export async function streamChat(
     payload: ChatRequest,
     callbacks: StreamChatCallbacks,
-    signal?: AbortSignal
+    { signal, apiKey }: FetchOpts = {}
 ): Promise<void> {
     const abortController = new AbortController();
     if (signal) {
@@ -72,7 +73,7 @@ export async function streamChat(
     try {
         const response = await fetch(config.chat.getChatStreamUrl(), {
             method: "POST",
-            headers: authHeaders({ Accept: "text/event-stream" }),
+            headers: authHeaders({ Accept: "text/event-stream" }, apiKey),
             body: JSON.stringify({ ...payload, source: config.client.USAGE_SOURCE }),
             signal,
             cache: "no-store",

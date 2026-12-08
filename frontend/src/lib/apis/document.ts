@@ -4,7 +4,7 @@ import { CreateDocumentRequest, DocumentResponse, DocumentSummaryResponse, Publi
 import config from "@/config";
 import { parseApiError } from "./error";
 import { ApiError } from "./ApiError";
-import { authHeaders } from "./client";
+import { authHeaders, FetchOpts } from "./client";
 
 export async function fetchPublicKbArticle(
     tenantSlug: string,
@@ -49,12 +49,7 @@ export async function fetchPublicKbArticle(
 
 // --- CRUD
 
-interface FetchDocumentOpts {
-    signal?: AbortSignal
-    apiKey?: string
-}
-
-export async function listDocuments({ signal, apiKey }: FetchDocumentOpts = {}): Promise<DocumentSummaryResponse[]> {
+export async function listDocuments({ signal, apiKey }: FetchOpts = {}): Promise<DocumentSummaryResponse[]> {
     try {
         const response = await fetch(config.document.getDocumentsUrl(), {
             headers: config.api.getApiKeyHeader(apiKey),
@@ -81,7 +76,7 @@ export async function listDocuments({ signal, apiKey }: FetchDocumentOpts = {}):
     
 }
 
-export async function getDocument(id: string, { signal, apiKey }: FetchDocumentOpts = {}): Promise<DocumentResponse> {
+export async function getDocument(id: string, { signal, apiKey }: FetchOpts = {}): Promise<DocumentResponse> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
             headers: config.api.getApiKeyHeader(apiKey),
@@ -110,7 +105,7 @@ export async function getDocument(id: string, { signal, apiKey }: FetchDocumentO
 
 export async function createDocument(
     payload: CreateDocumentRequest,
-    { signal, apiKey }: FetchDocumentOpts = {}
+    { signal, apiKey }: FetchOpts = {}
 ) {
     try {
         const response = await fetch(config.document.getDocumentsUrl(), {
@@ -141,7 +136,7 @@ export async function createDocument(
 export async function updateDocument(
     id: string,
     payload: UpdateDocumentRequest,
-    { signal, apiKey }: FetchDocumentOpts = {}
+    { signal, apiKey }: FetchOpts = {}
 ): Promise<DocumentResponse> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
@@ -169,7 +164,7 @@ export async function updateDocument(
     }
 }
 
-export async function deleteDocument(id: string, { signal, apiKey }: FetchDocumentOpts = {}): Promise<void> {
+export async function deleteDocument(id: string, { signal, apiKey }: FetchOpts = {}): Promise<void> {
     try {
         const response = await fetch(config.document.getDocumentsIdUrl(id), {
             method: "DELETE",

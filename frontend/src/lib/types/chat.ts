@@ -43,3 +43,9 @@ export interface ChatStreamEvent {
     xray?: XRayTrace | null;
 
 }
+
+export interface QuotaInfo {
+    used: number;
+    limit: number;
+    resetLabel?: string;
+}

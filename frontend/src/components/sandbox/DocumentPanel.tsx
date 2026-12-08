@@ -46,6 +46,7 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
     const { tenant } = useSandbox();
 
     return (
+    <>
         <Card className="flex flex-col">
             <CardHeader>
                 <CardTitle className="text-base">Documents ({tenant})</CardTitle>
@@ -193,13 +194,13 @@ export function DocumentPanel({ onNotifyError }: DocumentPanelProps) {
                     </div>
                 </div>
             </CardContent>
-
-            <EditDocumentModal
-                doc={editingDoc}
-                onClose={() => setEditingDoc(null)}
-                onSaved={refreshDocuments}
-                onNotifyError={onNotifyError}
-            />
         </Card>
-    );
+
+        <EditDocumentModal
+            doc={editingDoc}
+            onClose={() => setEditingDoc(null)}
+            onSaved={refreshDocuments}
+            onNotifyError={onNotifyError}
+        />
+    </>);
 }

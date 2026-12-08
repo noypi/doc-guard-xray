@@ -20,8 +20,8 @@ export default function SandboxWorkspaceContent() {
     const [errorBanner, setErrorBanner] = useState<ErrorBannerState | null>(null);
     const [quota, setQuota] = useState<QuotaInfo | null>({
         used: 0,
-        limit: 100,
-        resetLabel: "Daily quota",
+        limit: 10_000,
+        resetLabel: "Monthly quota",
     });
     const { tenant, setTenant } = useSandbox();
 
@@ -61,7 +61,7 @@ export default function SandboxWorkspaceContent() {
                         )}
                     </AlertDescription>
                 </Alert>
-            )};
+            )}
 
             <div className="grid gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-5">

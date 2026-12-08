@@ -4,10 +4,11 @@ import { isString } from "@/lib/utils/string";
 
 type HealthState = "checking" | "up" | "degraded";
 
-export async function evaluateHealth(): Promise<{ status: HealthState, detail: string }> {
+export async function evaluateHealth(apiKey?: string): Promise<{ status: HealthState, detail: string }> {
     try {
         const resp = await getActuatorHealth(
-            AbortSignal.timeout(config.client.REQUEST_TIMEOUT_MS)
+            AbortSignal.timeout(config.client.REQUEST_TIMEOUT_MS),
+            apiKey
         );
 
         if (!resp.ok) {

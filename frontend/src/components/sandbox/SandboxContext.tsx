@@ -35,7 +35,7 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
 
     return (
         <SandboxContext.Provider value={{tenant, setTenant, apiKey}}>
-            {children}
+            {apiKey && children}
         </SandboxContext.Provider>
     );
 }

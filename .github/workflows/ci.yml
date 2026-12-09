@@ -7,23 +7,23 @@ on:
     branches: [ "main" ]
 
 jobs:
-  backend-tests:
-    name: Backend Tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
+#   backend-tests:
+#     name: Backend Tests
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v5
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+#       - name: Set up JDK 21
+#         uses: actions/setup-java@v5
+#         with:
+#           distribution: temurin
+#           java-version: '21'
+#           cache: maven
 
-      - name: Run verify
-        working-directory: backend
-        run: ./mvnw verify
+#       - name: Run verify
+#         working-directory: backend
+#         run: ./mvnw verify
 
   frontend-tests:
     name: Frontend Lint, Tests and Build

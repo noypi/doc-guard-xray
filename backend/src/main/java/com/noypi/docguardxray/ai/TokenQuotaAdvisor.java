@@ -28,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.noypi.docguardxray.constant.AdvisorOrders;
 import com.noypi.docguardxray.tenant.TenantContext;
+import com.noypi.docguardxray.tenant.TenantContext.TenantInfo;
 
 import reactor.core.publisher.Flux;
 
@@ -64,12 +65,15 @@ public class TokenQuotaAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
     @Override
-    public Flux<ChatClientResponse> adviseStream(ChatClientRequest request,
-            StreamAdvisorChain chain) {
+    public Flux<ChatClientResponse> adviseStream(
+            ChatClientRequest request,
+            StreamAdvisorChain chain
+    ) {
         UUID tenantId = TenantContext.getTenantId();
         int monthlyLimit = TenantContext.getMonthlyLimit();
         String cacheKey = getCacheKey(tenantId);
         XRayState xRayState = getXRayState(request);
+        TenantInfo tenantInfo = (TenantInfo)request.context().get(TenantInfo.class.getName()) ;
 
         log.debug("adviseStream id:{}, limit:{}", tenantId, monthlyLimit);
 
@@ -95,7 +99,7 @@ public class TokenQuotaAdvisor implements CallAdvisor, StreamAdvisor {
 
                     int updated = remainingAfterReserve.addAndGet(delta);
                     xRayState.recordTokens(usageTokens, updated);
-                    recordUsage(tenantId, chunk, xRayState);
+                    TenantContext.runtWithTenant(tenantInfo, () -> recordUsage(tenantId, chunk, xRayState));
                 });
     }
 
@@ -159,6 +163,7 @@ public class TokenQuotaAdvisor implements CallAdvisor, StreamAdvisor {
     }
     
     private void recordUsage(UUID tenantId, ChatClientResponse response, XRayState xRayState) {
+        log.debug("recordUsage tenatnId:{} fromCtx:{}", tenantId, TenantContext.getTenantId());
         this.usageLogService.recordUsage(
                 tenantId,
                 xRayState.getSource(),

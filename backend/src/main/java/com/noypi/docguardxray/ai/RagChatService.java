@@ -17,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.noypi.docguardxray.common.ActiveDocumentLookup;
 import com.noypi.docguardxray.constant.UsageSource;
+import com.noypi.docguardxray.tenant.TenantContext;
+import com.noypi.docguardxray.tenant.TenantContext.TenantInfo;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -89,7 +91,10 @@ public class RagChatService {
         Flux<ServerSentEvent<String>> tokenStream = this.chatClient.prompt()
                 .system((SYSTEM_PROMPT.formatted(contextBlock)))
                 .user(request.prompt())
-                .advisors(spec -> spec.param(XRayState.class.getName(), xRayState))
+                .advisors(spec -> {
+                    spec.param(TenantInfo.class.getName(), TenantContext.require());
+                    spec.param(XRayState.class.getName(), xRayState);
+                })
                 .stream()
                 .content()
                 .map(token -> ServerSentEvent.<String>builder()

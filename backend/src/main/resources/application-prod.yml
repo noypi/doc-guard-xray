@@ -1,1 +1,7 @@
-# exclude this from jar
+logging:
+    level:
+        '[org.springframework.transaction]': INFO
+        '[org.hibernate.SQL]': WARN
+        '[org.hibernate.orm.jdbc.bind]': WARN
+        '[com.noypi.docguardxray]': INFO
+        '[org.springframework.security]': WARN

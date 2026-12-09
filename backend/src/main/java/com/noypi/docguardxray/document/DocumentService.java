@@ -1,9 +1,15 @@
 package com.noypi.docguardxray.document;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+
+import javax.sql.DataSource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +43,7 @@ public class DocumentService implements ActiveDocumentLookup {
     private final VectorStore vectorStore;
     private final JdbcClient jdbcClient;
     private final TokenTextSplitter textSplitter;
+    private final DataSource dataSource;
 
     public DocumentService(
             DocumentRepository documentRepository,
@@ -44,7 +51,8 @@ public class DocumentService implements ActiveDocumentLookup {
             DocGuardConfig docGuardConfig,
             VectorStore vectorStore,
             JdbcClient jdbcClient,
-            TokenTextSplitter textSplitter
+            TokenTextSplitter textSplitter,
+            DataSource dataSource
     ) {
         this.documentRepository = documentRepository;
         this.activeTenantLookup = activeTenantLookup;
@@ -52,6 +60,7 @@ public class DocumentService implements ActiveDocumentLookup {
         this.vectorStore = vectorStore;
         this.jdbcClient = jdbcClient;
         this.textSplitter = textSplitter;
+        this.dataSource = dataSource;
     }
 
     @Transactional(readOnly = true)
@@ -101,11 +110,15 @@ public class DocumentService implements ActiveDocumentLookup {
     @Transactional
     public DocumentResponse updateDocument(UUID documentId, UpdateDocumentRequest request) {
         UUID tenantId = TenantContext.getTenantId();
+        log.debug("updateDocument doc:{} tenantId:{}", documentId, tenantId);
+
         Document doc = this.documentRepository.findByIdAndTenantId(documentId, tenantId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
 
         String newHash = HashUtils.sha256Hex(request.content());
         boolean contentChanged = !doc.getContentHash().equals(newHash);
+
+        log.debug("got doc:{}", doc.getTitle());
 
         doc.setTitle(request.title());
         doc.setPublic(request.isPublic());

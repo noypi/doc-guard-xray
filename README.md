@@ -1,4 +1,6 @@
 ## Demo
+[https://doc-guard-xray.vercel.app/](https://doc-guard-xray.vercel.app/)
+
 multi-tenant, RLS, pgvector, spring ai, pii-safe, mcp, hybrid ssr+spa takeover for SEO
 
 ## Decisions

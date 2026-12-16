@@ -26,8 +26,8 @@ alongside frequent document re-indexing and cascading deletes
 ## Needs improvement
 - `documents` table houses the `content` for now,
 should use a blobstore and extract the content from supported files (pdf, docx,..etc)
-- HNSW, or single-vector, will struggle after 50k corpus. Contact me for free consultation.
-- UUID, default can cause fragmenation and page splits. We can still stick at BIGINT using some algo, or use UUIDv7.
+- Single-vector limits: Single-vector dense search can struggle on high-overlap or exact-keyword queries even at moderate corpus sizes (around 50k in benchmarks), while HNSW index cost scales primarily with vector dimensions, dataset size, and memory (m / ef_search). Use hybrid search (vector + lexical + RRF) when exact terms or multi-constraint recall matter.
+- Primary keys: Random UUIDs (v4) cause B-tree page splits and index bloat; prefer BIGINT (sequences/identity or distributed IDs like Snowflake) or time-ordered UUIDv7.
 
 ## Embedding Model Comparison & Architecture Decision
 

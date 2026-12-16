@@ -24,8 +24,10 @@ alongside frequent document re-indexing and cascading deletes
 - reuse queryDocs from DocumentService
 
 ## Needs improvement
-`documents` table houses the `content` for now,
+- `documents` table houses the `content` for now,
 should use a blobstore and extract the content from supported files (pdf, docx,..etc)
+- HNSW, or single-vector, will struggle after 50k corpus. Contact me for free consultation.
+- UUID, default can cause fragmenation and page splits. We can still stick at BIGINT using some algo, or use UUIDv7.
 
 ## Embedding Model Comparison & Architecture Decision
 
